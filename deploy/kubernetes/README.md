@@ -313,6 +313,65 @@ Das Chart wird immer dann erneut mit `helm upgrade --install` angewandt, wenn
 Image-Versionen, URLs, Ressourcenlimits, Storage- oder Ingress-Einstellungen
 geändert wurden. Es muss nicht bei normalen Pod-Neustarts erneut ausgeführt werden.
 
+### Lernübung für automatisches Skalieren ab Chart 0.4.0
+
+Im Rancher-Formular unter **QGIS Autoscaling** aktivieren oder diese Werte
+in die bisherige Helm-Wertedatei übernehmen und das Release aktualisieren.
+
+```yaml
+qgis:
+  autoscaling:
+    enabled: true
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 60
+```
+
+Der [Horizontal Pod Autoscaler](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
+steuert nur das QGIS-Server-Deployment. Der Zielwert bezieht sich auf den
+CPU-Request pro Pod. Bei den voreingestellten 200m entsprechen 60 % im Mittel
+120m CPU pro Pod. Bei anhaltend höherer Last kann Kubernetes von einem auf bis
+zu drei Pods skalieren. Dafür muss Platz auf den ausgewählten Nodes sein.
+API, Nginx, Keycloak und PostgreSQL behalten ihre bisherige Größe.
+
+Für den Rancher-POC mit Namespace und `fullnameOverride` jeweils `leitweb`
+zuerst die Metriken prüfen und den HPA beobachten. Falls `kubectl top` keine
+CPU-Werte liefert, die Metrikversorgung prüfen (z. B. Metrics Server).
+
+```powershell
+kubectl -n leitweb top pods
+kubectl -n leitweb get hpa leitweb-qgis-server --watch
+```
+
+In einem zweiten Terminal den Zugriff auf das QGIS-Gateway öffnen.
+
+```powershell
+kubectl -n leitweb port-forward service/leitweb-qgis-web 18080:8080
+```
+
+In einer dritten PowerShell nur im Testcluster für zwei Minuten wiederholt
+WMS-Metadaten abrufen. Das Gateway leitet diese Anfragen an QGIS weiter.
+
+```powershell
+$url = 'http://127.0.0.1:18080/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities'
+$end = (Get-Date).AddMinutes(2)
+while ((Get-Date) -lt $end) {
+    Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop | Out-Null
+}
+kubectl -n leitweb describe hpa leitweb-qgis-server
+kubectl -n leitweb get pods -l app.kubernetes.io/component=qgis-server
+```
+
+Im ersten Terminal `TARGETS` und `REPLICAS` verfolgen. Bleibt die CPU-Last
+zu niedrig, beim nächsten Versuch den Zielwert auf 20 % senken oder zusätzlich
+die Karte in Leitweb zoomen. Nach Lastende berücksichtigt der HPA beim
+Verkleinern die Empfehlungen der letzten 60 Sekunden. Messintervalle und
+Pod-Startzeiten können die sichtbare Reaktion weiter verzögern.
+
+Beobachtung und Portweiterleitung mit Strg+C beenden. Zum Zurücksetzen
+`qgis.autoscaling.enabled` auf `false` setzen und das Release aktualisieren.
+Dann verwaltet Helm wieder genau eine QGIS-Server-Replik wie bei der
+Standardinstallation.
+
 ## 4B. Installation ohne Helm, auch über Rancher
 
 Ja, Helm kann vollständig entfallen. Die Dateien in `plain` sind direkt

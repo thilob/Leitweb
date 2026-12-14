@@ -48,6 +48,11 @@ keycloak:
     limits: { cpu: "2", memory: 2Gi }
 
 qgis:
+  autoscaling:
+    enabled: false
+    maxReplicas: 3
+    # Percentage of resources.requests.cpu per QGIS Server pod.
+    targetCPUUtilizationPercentage: 60
   projectFile: /projects/start.qgz
   logLevel: "1"
   resources:

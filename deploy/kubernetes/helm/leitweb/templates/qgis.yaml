@@ -17,7 +17,9 @@ kind: Deployment
 metadata:
   name: {{ include "leitweb.fullname" . }}-qgis-server
 spec:
+  {{- if not .Values.qgis.autoscaling.enabled }}
   replicas: 1
+  {{- end }}
   selector:
     matchLabels:
       {{- include "leitweb.selectorLabels" . | nindent 6 }}

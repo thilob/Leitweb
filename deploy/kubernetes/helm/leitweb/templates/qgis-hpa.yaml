@@ -1,0 +1,37 @@
+{{- $autoscaling := .Values.qgis.autoscaling }}
+{{- if $autoscaling.enabled }}
+{{- if not (regexMatch "^[1-9][0-9]*$" (toString $autoscaling.maxReplicas)) }}
+{{- fail "qgis.autoscaling.maxReplicas must be a positive integer" }}
+{{- end }}
+{{- if not (regexMatch "^[1-9][0-9]*$" (toString $autoscaling.targetCPUUtilizationPercentage)) }}
+{{- fail "qgis.autoscaling.targetCPUUtilizationPercentage must be a positive integer" }}
+{{- end }}
+{{- $cpu := (.Values.qgis.resources.requests | default dict).cpu }}
+{{- if or (empty $cpu) (not (regexMatch "[1-9]" (toString $cpu))) }}
+{{- fail "QGIS autoscaling requires a positive qgis.resources.requests.cpu" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "leitweb.fullname" . }}-qgis-server
+  labels:
+    {{- include "leitweb.labels" . | nindent 4 }}
+    app.kubernetes.io/component: qgis-server
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "leitweb.fullname" . }}-qgis-server
+  minReplicas: 1
+  maxReplicas: {{ $autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $autoscaling.targetCPUUtilizationPercentage }}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+{{- end }}

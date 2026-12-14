@@ -34,6 +34,13 @@ jobs:
           --namespace leitweb
           --kube-version "$KUBERNETES_VERSION"
           --output-dir artifacts/rendered
+      - name: Render QGIS autoscaling
+        run: >-
+          helm template leitweb deploy/kubernetes/helm/leitweb
+          --namespace leitweb
+          --kube-version "$KUBERNETES_VERSION"
+          --set qgis.autoscaling.enabled=true
+          --output-dir artifacts/rendered-autoscaling
       - name: Render production example
         run: >-
           helm template leitweb deploy/kubernetes/helm/leitweb
@@ -58,6 +65,7 @@ jobs:
           -kubernetes-version "$KUBERNETES_VERSION"
           /work/deploy/kubernetes/plain
           /work/artifacts/rendered
+          /work/artifacts/rendered-autoscaling
           /work/artifacts/rendered-production
       - name: Validate Rancher POC against Kubernetes 1.36 schemas
         run: >-

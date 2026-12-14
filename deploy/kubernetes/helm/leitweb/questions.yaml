@@ -24,6 +24,26 @@ questions:
     default: false
     description: "Nur in privaten Testumgebungen aktivieren."
     group: "Leitweb"
+  - variable: "qgis.autoscaling.enabled"
+    label: "QGIS Server bei CPU-Last automatisch skalieren"
+    type: "boolean"
+    default: false
+    description: "Benötigt CPU-Metriken im Cluster, z. B. über Metrics Server."
+    group: "QGIS Autoscaling"
+  - variable: "qgis.autoscaling.maxReplicas"
+    label: "Maximale Anzahl QGIS-Server-Pods"
+    type: "int"
+    default: 3
+    min: 1
+    show_if: "qgis.autoscaling.enabled=true"
+    group: "QGIS Autoscaling"
+  - variable: "qgis.autoscaling.targetCPUUtilizationPercentage"
+    label: "CPU-Zielwert in Prozent des CPU-Requests"
+    type: "int"
+    default: 60
+    min: 1
+    show_if: "qgis.autoscaling.enabled=true"
+    group: "QGIS Autoscaling"
   - variable: "publicUrls.leitweb"
     label: "Leitweb-URL"
     type: "string"
