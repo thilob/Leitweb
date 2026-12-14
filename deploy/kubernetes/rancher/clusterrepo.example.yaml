@@ -1,0 +1,9 @@
+# For a new repository only. Edit spec.refreshInterval on existing repositories.
+apiVersion: catalog.cattle.io/v1
+kind: ClusterRepo
+metadata:
+  name: leitweb
+spec:
+  gitRepo: https://github.com/thilob/Leitweb.git
+  gitBranch: main
+  refreshInterval: 900

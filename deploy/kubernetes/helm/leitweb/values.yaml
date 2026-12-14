@@ -73,11 +73,14 @@ podAnnotations: {}
 # affinity/spreading rules for application pods.
 scheduling:
   application:
+    # Optional kubernetes.io/hostname label in addition to nodeSelector.
+    nodeHostname: ""
     nodeSelector: {}
     affinity: {}
     tolerations: []
     topologySpreadConstraints: []
   database:
+    nodeHostname: ""
     nodeSelector: {}
     affinity: {}
     tolerations: []

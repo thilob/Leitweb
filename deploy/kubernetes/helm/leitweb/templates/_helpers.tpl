@@ -23,7 +23,15 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{- define "leitweb.scheduling" -}}
-{{- with .nodeSelector }}
+{{- $selector := deepCopy (default dict .nodeSelector) }}
+{{- with .nodeHostname }}
+  {{- $existing := get $selector "kubernetes.io/hostname" }}
+  {{- if and $existing (ne $existing .) }}
+    {{- fail "nodeHostname conflicts with kubernetes.io/hostname in nodeSelector" }}
+  {{- end }}
+  {{- $_ := set $selector "kubernetes.io/hostname" . }}
+{{- end }}
+{{- with $selector }}
 nodeSelector:
   {{- toYaml . | nindent 2 }}
 {{- end }}

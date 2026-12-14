@@ -15,6 +15,26 @@ parametrisierte Vorlage, aus der Helm dieselben Kubernetes-Ressourcen erzeugt,
 die unter `plain` bereits ausgeschrieben vorliegen. Nach der Installation läuft
 kein Helm-Prozess im Cluster.
 
+## Konfiguration in Rancher
+
+Unter **Apps → Repositories → Create** das Git-Repository
+`https://github.com/thilob/Leitweb.git` mit Branch `main` eintragen.
+Ab Chart-Version 0.3.3 zeigt Rancher beim Installieren und Aktualisieren
+das Formular aus [questions.yaml](helm/leitweb/questions.yaml) an.
+Vor einem Upgrade die bisherigen Release-Werte beibehalten und prüfen.
+
+Für die **automatische Update-Prüfung** und optionale Rollouts mit Fleet
+siehe [Leitweb in Rancher aktualisieren](RANCHER-UPDATES.md).
+
+- Die öffentlichen URLs müssen zu den Ingress-Hosts und zum verwendeten
+  Protokoll passen. Der QGIS-Endpunkt enthält zusätzlich den Pfad `/ows`.
+- Für den HTTP-POC die [POC-Werte](helm/leitweb/values-rancher-poc.yaml)
+  im YAML-Editor übernehmen. Sie enthalten auch die Node-Labels und
+  Verteilungsregeln, die das Formular nicht einzeln abbildet.
+- Die optionalen Node-Felder erwarten den Labelwert von `kubernetes.io/hostname`.
+  Sie schränken die vorhandenen Selektoren zusätzlich ein. Bei lokalem
+  PostgreSQL-Speicher muss der Node zum gebundenen Volume passen.
+
 ## Was installiert wird
 
 | Ressource | Zweck | Warum sie benötigt wird |
